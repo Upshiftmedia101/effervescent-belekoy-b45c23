@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UpShift Media — Performance Ad Agency</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --white: #f5f2ee;
+    --orange: #ff4d00;
+    --orange-dim: #cc3d00;
+    --grey: #1a1a1a;
+    --mid: #888;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 400;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--orange);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    mix-blend-mode: normal;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(255,77,0,0.5);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.08s ease, width 0.2s, height 0.2s;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 48px;
+    background: linear-gradient(to bottom, rgba(8,8,8,0.95), transparent);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--orange); }
+
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    color: var(--mid);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+
+  .nav-cta {
+    background: var(--orange);
+    color: var(--black) !important;
+    padding: 10px 22px;
+    font-weight: 600 !important;
+    letter-spacing: 1.5px !important;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--orange-dim) !important; color: var(--white) !important; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 60% at 80% 50%, rgba(255,77,0,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(255,77,0,0.04) 0%, transparent 60%);
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,77,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,77,0,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 100%);
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,77,0,0.1);
+    border: 1px solid rgba(255,77,0,0.3);
+    padding: 6px 16px;
+    border-radius: 2px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 32px;
+    width: fit-content;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--orange);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 12vw, 160px);
+    line-height: 0.92;
+    letter-spacing: 2px;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.4s forwards;
+  }
+  .hero-title .line2 { color: var(--orange); }
+  .hero-title .outline {
+    -webkit-text-stroke: 2px var(--white);
+    color: transparent;
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--mid);
+    max-width: 520px;
+    line-height: 1.7;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.6s forwards;
+  }
+  .hero-sub strong { color: var(--white); font-weight: 500; }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.8s forwards;
+  }
+
+  .btn-primary {
+    background: var(--orange);
+    color: var(--black);
+    padding: 16px 36px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border: none;
+    cursor: none;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s, transform 0.2s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .btn-primary:hover { background: var(--orange-dim); transform: translateY(-2px); }
+
+  .btn-ghost {
+    color: var(--white);
+    padding: 16px 36px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border: 1px solid rgba(255,255,255,0.2);
+    cursor: none;
+    text-decoration: none;
+    display: inline-block;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--orange); color: var(--orange); }
+
+  .hero-stat-strip {
+    position: absolute;
+    bottom: 48px;
+    left: 48px;
+    right: 48px;
+    display: flex;
+    gap: 60px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 1s forwards;
+  }
+  .stat { display: flex; flex-direction: column; gap: 4px; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    color: var(--orange);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--mid);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* TICKER */
+  .ticker {
+    background: var(--orange);
+    padding: 14px 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .ticker-inner {
+    display: inline-flex;
+    animation: ticker 20s linear infinite;
+  }
+  .ticker-item {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--black);
+    padding: 0 40px;
+  }
+  .ticker-dot { color: rgba(0,0,0,0.4); }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* SECTIONS */
+  section { padding: 120px 48px; }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--orange);
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 7vw, 90px);
+    line-height: 0.95;
+    margin-bottom: 24px;
+  }
+
+  /* HOW IT WORKS */
+  .how { background: var(--grey); }
+  .how-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 72px;
+  }
+  .how-card {
+    background: var(--black);
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .how-card:hover { background: #111; }
+  .how-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--orange);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .how-card:hover::before { transform: scaleX(1); }
+  .how-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px;
+    color: rgba(255,77,0,0.1);
+    line-height: 1;
+    margin-bottom: 24px;
+  }
+  .how-card h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .how-card p { font-size: 15px; color: var(--mid); line-height: 1.7; }
+
+  /* SERVICES */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    margin-top: 72px;
+  }
+  .service-card {
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 48px;
+    position: relative;
+    transition: border-color 0.3s;
+    overflow: hidden;
+  }
+  .service-card:hover { border-color: var(--orange); }
+  .service-icon {
+    font-size: 40px;
+    margin-bottom: 24px;
+    display: block;
+  }
+  .service-card h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .service-card p { color: var(--mid); line-height: 1.7; font-size: 15px; }
+  .service-card .tag {
+    display: inline-block;
+    background: rgba(255,77,0,0.1);
+    color: var(--orange);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    margin-top: 24px;
+    font-weight: 600;
+  }
+
+  /* PRICING */
+  .pricing { background: var(--grey); }
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 72px;
+  }
+  .pricing-card {
+    background: var(--black);
+    padding: 48px 40px;
+    position: relative;
+  }
+  .pricing-card.featured {
+    background: var(--orange);
+  }
+  .pricing-card.featured * { color: var(--black) !important; }
+  .pricing-card.featured .price-sub { color: rgba(0,0,0,0.6) !important; }
+  .plan-name {
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--mid);
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+  .price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    line-height: 1;
+    color: var(--white);
+  }
+  .price-sub {
+    font-size: 13px;
+    color: var(--mid);
+    margin-bottom: 36px;
+    margin-top: 4px;
+  }
+  .pricing-features { list-style: none; margin-bottom: 40px; }
+  .pricing-features li {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 14px;
+    color: var(--mid);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .pricing-card.featured .pricing-features li {
+    border-bottom-color: rgba(0,0,0,0.15);
+  }
+  .pricing-features li::before {
+    content: '→';
+    color: var(--orange);
+    font-weight: 700;
+  }
+  .pricing-card.featured .pricing-features li::before {
+    color: var(--black);
+  }
+  .btn-plan {
+    display: block;
+    text-align: center;
+    padding: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--white);
+    transition: all 0.2s;
+  }
+  .btn-plan:hover { background: var(--orange); border-color: var(--orange); color: var(--black); }
+  .pricing-card.featured .btn-plan {
+    background: var(--black);
+    border-color: var(--black);
+    color: var(--white);
+  }
+
+  /* CONTACT */
+  .contact-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+    margin-top: 72px;
+  }
+  .contact-left p { color: var(--mid); line-height: 1.8; font-size: 16px; margin-bottom: 40px; }
+  .contact-info { display: flex; flex-direction: column; gap: 20px; }
+  .contact-row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .contact-row-icon {
+    width: 44px; height: 44px;
+    background: rgba(255,77,0,0.1);
+    border: 1px solid rgba(255,77,0,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .contact-row-text { font-size: 14px; color: var(--mid); }
+  .contact-row-text strong { display: block; color: var(--white); font-size: 15px; margin-bottom: 2px; }
+
+  .contact-form { display: flex; flex-direction: column; gap: 16px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-field { display: flex; flex-direction: column; gap: 8px; }
+  .form-field label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--mid); font-weight: 600; }
+  .form-field input,
+  .form-field textarea,
+  .form-field select {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 14px 16px;
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    cursor: none;
+  }
+  .form-field input:focus,
+  .form-field textarea:focus,
+  .form-field select:focus { border-color: var(--orange); }
+  .form-field textarea { resize: vertical; min-height: 120px; }
+  .form-field select option { background: var(--black); }
+  .form-submit {
+    background: var(--orange);
+    color: var(--black);
+    border: none;
+    padding: 18px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: none;
+    transition: background 0.2s;
+    margin-top: 8px;
+  }
+  .form-submit:hover { background: var(--orange-dim); }
+
+  /* FOOTER */
+  footer {
+    background: var(--grey);
+    padding: 60px 48px 32px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .footer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 48px;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 3px;
+  }
+  .footer-logo span { color: var(--orange); }
+  .footer-tagline { color: var(--mid); font-size: 14px; margin-top: 8px; max-width: 280px; line-height: 1.6; }
+  .footer-links { display: flex; gap: 60px; }
+  .footer-col h4 {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--orange);
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-col ul a { color: var(--mid); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+  .footer-col ul a:hover { color: var(--white); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-bottom p { font-size: 13px; color: rgba(136,136,136,0.5); }
+  .footer-bottom span { color: var(--orange); }
+
+  /* SCROLL ANIMATIONS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 0 24px; }
+    .hero-stat-strip { display: none; }
+    section { padding: 80px 24px; }
+    .how-grid, .pricing-grid { grid-template-columns: 1fr; }
+    .services-grid { grid-template-columns: 1fr; }
+    .contact-inner { grid-template-columns: 1fr; gap: 48px; }
+    .form-row { grid-template-columns: 1fr; }
+    .footer-top { flex-direction: column; gap: 40px; }
+    .footer-links { gap: 32px; }
+    .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">UP<span>SHIFT</span> MEDIA</a>
+  <ul class="nav-links">
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#contact" class="nav-cta">Get Started</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-tag">Performance Ad Agency</div>
+  <h1 class="hero-title">
+    WE RUN<br>
+    <span class="line2">ADS THAT</span><br>
+    <span class="outline">ACTUALLY</span><br>
+    CONVERT
+  </h1>
+  <p class="hero-sub">
+    Your website might be holding you back. <strong>UpShift Media</strong> takes over your paid ads, drives real revenue, and only gets paid when <strong>you make money.</strong>
+  </p>
+  <div class="hero-actions">
+    <a href="#contact" class="btn-primary">Get a Free Audit</a>
+    <a href="#how" class="btn-ghost">See How It Works</a>
+  </div>
+  <div class="hero-stat-strip">
+    <div class="stat">
+      <span class="stat-num">10%</span>
+      <span class="stat-label">Performance Cut Only</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">$0</span>
+      <span class="stat-label">Upfront Cost</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">48H</span>
+      <span class="stat-label">Campaign Launch Time</span>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">Facebook Ads <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Instagram Ads <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">TikTok Ads <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Google Ads <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Ad Creative Design <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Performance Tracking <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Zero Risk Model <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Facebook Ads <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Instagram Ads <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">TikTok Ads <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Google Ads <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Ad Creative Design <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Performance Tracking <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Zero Risk Model <span class="ticker-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="section-label">The Process</div>
+  <h2 class="section-title">HOW IT<br>WORKS</h2>
+  <div class="how-grid">
+    <div class="how-card reveal">
+      <div class="how-num">01</div>
+      <h3>We Audit Your Brand</h3>
+      <p>We analyze your current website, ads (or lack of), and competitors. We find exactly where revenue is being left on the table — completely free.</p>
+    </div>
+    <div class="how-card reveal">
+      <div class="how-num">02</div>
+      <h3>We Build & Launch Ads</h3>
+      <p>Our team creates ad creatives, writes copy, and launches targeted campaigns on Facebook, Instagram, TikTok, or Google — you just fund the ad spend.</p>
+    </div>
+    <div class="how-card reveal">
+      <div class="how-num">03</div>
+      <h3>You Pay From Revenue</h3>
+      <p>We take 10% of the revenue generated directly from our campaigns. No results? No payment. It's that simple — we only win when you win.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-label">What We Do</div>
+  <h2 class="section-title">OUR<br>SERVICES</h2>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <span class="service-icon">📱</span>
+      <h3>Social Media Ads</h3>
+      <p>Full-funnel ad campaigns on Facebook, Instagram, and TikTok. From awareness to conversion — we handle the strategy, creative, targeting, and optimization.</p>
+      <span class="tag">Meta · TikTok · Instagram</span>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-icon">🔍</span>
+      <h3>Google Search Ads</h3>
+      <p>Capture high-intent customers right when they're searching for what you sell. We build and manage Google Ads campaigns that put you at the top.</p>
+      <span class="tag">Google · Search · Display</span>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-icon">🎨</span>
+      <h3>Ad Creative Design</h3>
+      <p>Scroll-stopping ad visuals and copy written to convert. We design every creative with your brand voice and audience psychology in mind.</p>
+      <span class="tag">Creatives · Copy · Video</span>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-icon">📊</span>
+      <h3>Performance Tracking</h3>
+      <p>Full transparency with real-time dashboards. You see exactly where every dollar goes and what revenue was generated from our campaigns.</p>
+      <span class="tag">Analytics · Reporting · ROI</span>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="section-label">Simple Pricing</div>
+  <h2 class="section-title">NO RETAINERS.<br>JUST RESULTS.</h2>
+  <div class="pricing-grid">
+    <div class="pricing-card reveal">
+      <div class="plan-name">Starter</div>
+      <div class="price">10%</div>
+      <div class="price-sub">of tracked ad revenue</div>
+      <ul class="pricing-features">
+        <li>1 Ad Platform</li>
+        <li>Up to 3 Ad Creatives/mo</li>
+        <li>Monthly Report</li>
+        <li>Email Support</li>
+        <li>$300+ Min. Ad Spend</li>
+      </ul>
+      <a href="#contact" class="btn-plan">Get Started</a>
+    </div>
+    <div class="pricing-card featured reveal">
+      <div class="plan-name">Growth</div>
+      <div class="price">10%</div>
+      <div class="price-sub">of tracked ad revenue</div>
+      <ul class="pricing-features">
+        <li>2 Ad Platforms</li>
+        <li>Up to 8 Ad Creatives/mo</li>
+        <li>Weekly Reports</li>
+        <li>Priority Support</li>
+        <li>$500+ Min. Ad Spend</li>
+      </ul>
+      <a href="#contact" class="btn-plan">Get Started</a>
+    </div>
+    <div class="pricing-card reveal">
+      <div class="plan-name">Scale</div>
+      <div class="price">10%</div>
+      <div class="price-sub">of tracked ad revenue</div>
+      <ul class="pricing-features">
+        <li>All Ad Platforms</li>
+        <li>Unlimited Creatives</li>
+        <li>Real-Time Dashboard</li>
+        <li>Dedicated Manager</li>
+        <li>$1,000+ Min. Ad Spend</li>
+      </ul>
+      <a href="#contact" class="btn-plan">Get Started</a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">Work With Us</div>
+  <h2 class="section-title">LET'S GET<br>YOUR BRAND<br>SHIFTING.</h2>
+  <div class="contact-inner">
+    <div class="contact-left reveal">
+      <p>We work with brands that are ready to grow. If your ads aren't performing — or you don't have any — we want to talk. Get a free audit and let's see what's possible.</p>
+      <div class="contact-info">
+        <div class="contact-row">
+          <div class="contact-row-icon">📧</div>
+          <div class="contact-row-text">
+            <strong>Email Us</strong>
+            christian@upshiftmedia.com
+          </div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-row-icon">📍</div>
+          <div class="contact-row-text">
+            <strong>Based In</strong>
+            New York City, NY
+          </div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-row-icon">⚡</div>
+          <div class="contact-row-text">
+            <strong>Response Time</strong>
+            Within 24 hours
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form reveal">
+      <div class="form-row">
+        <div class="form-field">
+          <label>Your Name</label>
+          <input type="text" placeholder="John Smith">
+        </div>
+        <div class="form-field">
+          <label>Business Name</label>
+          <input type="text" placeholder="Your Brand">
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Email</label>
+        <input type="email" placeholder="you@yourbrand.com">
+      </div>
+      <div class="form-field">
+        <label>Monthly Revenue (approx)</label>
+        <select>
+          <option value="">Select range</option>
+          <option>Under $5,000/mo</option>
+          <option>$5,000 – $20,000/mo</option>
+          <option>$20,000 – $50,000/mo</option>
+          <option>$50,000+/mo</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Tell Us About Your Brand</label>
+        <textarea placeholder="What do you sell? What's not working with your current ads or website?"></textarea>
+      </div>
+      <button class="form-submit">Request Free Audit →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">UP<span>SHIFT</span> MEDIA</div>
+      <p class="footer-tagline">Performance ad agency for brands ready to scale. We only win when you win.</p>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#services">Social Media Ads</a></li>
+          <li><a href="#services">Google Ads</a></li>
+          <li><a href="#services">Ad Creative</a></li>
+          <li><a href="#services">Analytics</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#how">How It Works</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="#contact">Free Audit</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 UpShift Media. Founded by <span>Christian</span>. All rights reserved.</p>
+    <p>Built to <span>convert.</span></p>
+  </div>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.transform = `translate(${mx - 6}px, ${my - 6}px)`;
+  });
+  function animateRing() {
+    rx += (mx - rx - 18) * 0.12;
+    ry += (my - ry - 18) * 0.12;
+    ring.style.transform = `translate(${rx}px, ${ry}px)`;
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button, input, select, textarea').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.style.transform += ' scale(2)');
+    el.addEventListener('mouseleave', () => {});
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
