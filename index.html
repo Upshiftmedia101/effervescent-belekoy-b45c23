@@ -799,37 +799,46 @@
         </div>
       </div>
     </div>
-    <div class="contact-form reveal">
+    <form class="contact-form reveal" id="audit-form" name="audit" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+      <input type="hidden" name="form-name" value="audit">
+      <p style="display:none"><label>Don't fill this out: <input name="bot-field"></label></p>
       <div class="form-row">
         <div class="form-field">
-          <label>Your Name</label>
-          <input type="text" placeholder="John Smith">
+          <label for="name">Your Name</label>
+          <input id="name" type="text" name="name" placeholder="John Smith" required>
         </div>
         <div class="form-field">
-          <label>Business Name</label>
-          <input type="text" placeholder="Your Brand">
+          <label for="business">Business Name</label>
+          <input id="business" type="text" name="business" placeholder="Your Brand" required>
         </div>
       </div>
       <div class="form-field">
-        <label>Email</label>
-        <input type="email" placeholder="you@yourbrand.com">
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" placeholder="you@yourbrand.com" required>
       </div>
       <div class="form-field">
-        <label>Monthly Revenue (approx)</label>
-        <select>
+        <label for="revenue">Monthly Revenue (approx)</label>
+        <select id="revenue" name="revenue" required>
           <option value="">Select range</option>
-          <option>Under $5,000/mo</option>
-          <option>$5,000 – $20,000/mo</option>
-          <option>$20,000 – $50,000/mo</option>
-          <option>$50,000+/mo</option>
+          <option value="under-5k">Under $5,000/mo</option>
+          <option value="5k-20k">$5,000 – $20,000/mo</option>
+          <option value="20k-50k">$20,000 – $50,000/mo</option>
+          <option value="50k-plus">$50,000+/mo</option>
         </select>
       </div>
       <div class="form-field">
-        <label>Tell Us About Your Brand</label>
-        <textarea placeholder="What do you sell? What's not working with your current ads or website?"></textarea>
+        <label for="message">Tell Us About Your Brand</label>
+        <textarea id="message" name="message" placeholder="What do you sell? What's not working with your current ads or website?"></textarea>
       </div>
-      <button class="form-submit">Request Free Audit →</button>
-    </div>
+      <button type="submit" class="form-submit" id="form-submit-btn">Request Free Audit →</button>
+      <div id="form-success" style="display:none; margin-top:20px; padding:20px; background:rgba(255,77,0,0.1); border:1px solid rgba(255,77,0,0.4); color:var(--white); font-size:15px; line-height:1.6;">
+        <strong style="color:var(--orange); display:block; margin-bottom:6px;">We've got your request!</strong>
+        Expect to hear from us within 24 hours. Let's get your brand shifting.
+      </div>
+      <div id="form-error" style="display:none; margin-top:20px; padding:20px; background:rgba(255,50,50,0.08); border:1px solid rgba(255,50,50,0.3); color:#ff6b6b; font-size:15px;">
+        Something went wrong. Please try again or email us at christian@upshiftmedia.com
+      </div>
+    </form>
   </div>
 </section>
 
@@ -907,6 +916,41 @@
       const target = document.querySelector(a.getAttribute('href'));
       if (target) target.scrollIntoView({ behavior: 'smooth' });
     });
+  });
+
+  // Netlify Forms AJAX submission
+  const auditForm = document.getElementById('audit-form');
+  const submitBtn = document.getElementById('form-submit-btn');
+  const successMsg = document.getElementById('form-success');
+  const errorMsg = document.getElementById('form-error');
+
+  auditForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending…';
+    successMsg.style.display = 'none';
+    errorMsg.style.display = 'none';
+
+    try {
+      const res = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(new FormData(auditForm)).toString(),
+      });
+
+      if (res.ok) {
+        auditForm.reset();
+        successMsg.style.display = 'block';
+        submitBtn.textContent = 'Request Free Audit →';
+        submitBtn.disabled = false;
+      } else {
+        throw new Error('Network response was not ok');
+      }
+    } catch {
+      errorMsg.style.display = 'block';
+      submitBtn.textContent = 'Request Free Audit →';
+      submitBtn.disabled = false;
+    }
   });
 </script>
 </body>
